@@ -12,7 +12,7 @@
  *     | s'2 |   | 01 01 02 03 |   | s2 |
  *     | s'3 |   | 03 01 01 02 |   | s3 |
  *
- * Par exemple : s'0 = ({02} • s0) ^ ({03} • s1) ^ s2 ^ s3.
+ * Chaque colonne est transformée par MCMatrixColumnProduct.
  */
 void MixColumns(uint8_t state[AES_ROWS][AES_COLUMNS]);
 

@@ -1,7 +1,7 @@
 #include <stdio.h>
 
 #include "gf_inverse.h"
-#include "gf_multiply.h"
+#include "gmul.h"
 #include "test_utils.h"
 
 /* FIPS-197 §4.2 : {53} et {ca} sont inverses l'un de l'autre. */
@@ -24,7 +24,7 @@ static void test_gf_inverse_properties(void)
     bool is_involution = true;
 
     for (int a = 1; a < 256; a++) {
-        is_inverse    &= gf_multiply(a, gf_inverse(a)) == 0x01;
+        is_inverse    &= gmul(a, gf_inverse(a)) == 0x01;
         is_involution &= gf_inverse(gf_inverse(a)) == a;
     }
 
