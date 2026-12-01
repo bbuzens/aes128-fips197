@@ -12,9 +12,9 @@ static void print_bytes(const uint8_t *bytes, size_t len)
     printf("\n");
 }
 
-static void print_state_row(const uint8_t state[AES_ROWS][AES_COLUMNS], int row)
+static void print_state_row(const uint8_t state[STATE_ROW_SIZE][STATE_COL_SIZE], int row)
 {
-    for (int column = 0; column < AES_COLUMNS; column++)
+    for (int column = 0; column < STATE_COL_SIZE; column++)
         printf("%02x ", state[row][column]);
 }
 
@@ -55,17 +55,17 @@ void check_bytes(const char *name, const uint8_t *got, const uint8_t *expected, 
 }
 
 void check_state(const char *name,
-                 const uint8_t got[AES_ROWS][AES_COLUMNS],
-                 const uint8_t expected[AES_ROWS][AES_COLUMNS])
+                 const uint8_t got[STATE_ROW_SIZE][STATE_COL_SIZE],
+                 const uint8_t expected[STATE_ROW_SIZE][STATE_COL_SIZE])
 {
-    if (memcmp(got, expected, AES_BLOCK_SIZE) == 0) {
+    if (memcmp(got, expected, DATA_SIZE) == 0) {
         printf("[OK]   %s\n", name);
         return;
     }
     failures++;
     printf("[FAIL] %s\n", name);
     printf("       attendu        obtenu\n");
-    for (int row = 0; row < AES_ROWS; row++) {
+    for (int row = 0; row < STATE_ROW_SIZE; row++) {
         printf("       ");
         print_state_row(expected, row);
         printf("   ");

@@ -14,6 +14,7 @@
  *
  * Par exemple : c'0 = ({02} • c0) ^ ({03} • c1) ^ c2 ^ c3.
  */
-void MCMatrixColumnProduct(uint8_t colonne[AES_ROWS]);
+/* La taille STATE_COL_SIZE vient de aes.h ; une colonne contient en fait STATE_ROW_SIZE octets (4 = 4). */
+void MCMatrixColumnProduct(uint8_t colonne[STATE_COL_SIZE]);
 
 #endif

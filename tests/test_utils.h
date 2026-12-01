@@ -17,8 +17,8 @@ void check_bytes(const char *name, const uint8_t *got, const uint8_t *expected, 
 
 /* Compare deux états 4x4 et les affiche sous forme de grille en cas d'écart. */
 void check_state(const char *name,
-                 const uint8_t got[AES_ROWS][AES_COLUMNS],
-                 const uint8_t expected[AES_ROWS][AES_COLUMNS]);
+                 const uint8_t got[STATE_ROW_SIZE][STATE_COL_SIZE],
+                 const uint8_t expected[STATE_ROW_SIZE][STATE_COL_SIZE]);
 
 /* Affiche le bilan et renvoie le code de sortie du programme de test (0 = succès). */
 int test_report(void);

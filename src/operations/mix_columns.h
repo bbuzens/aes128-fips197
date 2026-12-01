@@ -14,6 +14,6 @@
  *
  * Chaque colonne est transformée par MCMatrixColumnProduct.
  */
-void MixColumns(uint8_t state[AES_ROWS][AES_COLUMNS]);
+void MixColumns(uint8_t state[STATE_ROW_SIZE][STATE_COL_SIZE]);
 
 #endif

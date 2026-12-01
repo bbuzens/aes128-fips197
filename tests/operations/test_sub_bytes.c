@@ -8,7 +8,7 @@
 /* FIPS-197 annexe B : état du tour 1 avant et après SubBytes. */
 static void test_sub_bytes_fips_round1(void)
 {
-    uint8_t state[AES_ROWS][AES_COLUMNS];
+    uint8_t state[STATE_ROW_SIZE][STATE_COL_SIZE];
 
     memcpy(state, FIPS_ROUND1_START, sizeof state);
     SubBytes(state);
@@ -18,8 +18,8 @@ static void test_sub_bytes_fips_round1(void)
 /* Chaque case est substituée indépendamment : un état rempli de {00} devient rempli de {63}. */
 static void test_sub_bytes_all_zero(void)
 {
-    uint8_t state[AES_ROWS][AES_COLUMNS];
-    uint8_t expected[AES_ROWS][AES_COLUMNS];
+    uint8_t state[STATE_ROW_SIZE][STATE_COL_SIZE];
+    uint8_t expected[STATE_ROW_SIZE][STATE_COL_SIZE];
 
     memset(state, 0x00, sizeof state);
     memset(expected, 0x63, sizeof expected);

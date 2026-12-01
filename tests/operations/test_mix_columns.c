@@ -8,7 +8,7 @@
 /* FIPS-197 annexe B : état du tour 1 avant et après MixColumns. */
 static void test_mix_columns_fips_round1(void)
 {
-    uint8_t state[AES_ROWS][AES_COLUMNS];
+    uint8_t state[STATE_ROW_SIZE][STATE_COL_SIZE];
 
     memcpy(state, FIPS_ROUND1_AFTER_SHIFT_ROWS, sizeof state);
     MixColumns(state);
@@ -21,13 +21,13 @@ static void test_mix_columns_fips_round1(void)
  */
 static void test_mix_columns_known_columns(void)
 {
-    uint8_t state[AES_ROWS][AES_COLUMNS] = {
+    uint8_t state[STATE_ROW_SIZE][STATE_COL_SIZE] = {
         { 0xdb, 0xf2, 0xd4, 0x2d },
         { 0x13, 0x0a, 0xd4, 0x26 },
         { 0x53, 0x22, 0xd4, 0x31 },
         { 0x45, 0x5c, 0xd5, 0x4c },
     };
-    static const uint8_t expected[AES_ROWS][AES_COLUMNS] = {
+    static const uint8_t expected[STATE_ROW_SIZE][STATE_COL_SIZE] = {
         { 0x8e, 0x9f, 0xd5, 0x4d },
         { 0x4d, 0xdc, 0xd5, 0x7e },
         { 0xa1, 0x58, 0xd7, 0xbd },
@@ -44,13 +44,13 @@ static void test_mix_columns_known_columns(void)
  */
 static void test_mix_columns_constant_columns(void)
 {
-    uint8_t state[AES_ROWS][AES_COLUMNS] = {
+    uint8_t state[STATE_ROW_SIZE][STATE_COL_SIZE] = {
         { 0x01, 0xc6, 0x00, 0xff },
         { 0x01, 0xc6, 0x00, 0xff },
         { 0x01, 0xc6, 0x00, 0xff },
         { 0x01, 0xc6, 0x00, 0xff },
     };
-    uint8_t expected[AES_ROWS][AES_COLUMNS];
+    uint8_t expected[STATE_ROW_SIZE][STATE_COL_SIZE];
 
     memcpy(expected, state, sizeof expected);
     MixColumns(state);

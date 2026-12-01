@@ -14,6 +14,6 @@
  *     ligne 2 : 2 cases              s0 s1 s2 s3  ->  s2 s3 s0 s1
  *     ligne 3 : 3 cases              s0 s1 s2 s3  ->  s3 s0 s1 s2
  */
-void ShiftRows(uint8_t state[AES_ROWS][AES_COLUMNS]);
+void ShiftRows(uint8_t state[STATE_ROW_SIZE][STATE_COL_SIZE]);
 
 #endif

@@ -1,41 +1,37 @@
+/**
+* @Author: Hélène Le Bouder, Ronan Lashermes
+* @Date: 12-09-2016
+* @Email: helene.le-bouder@imt-atlantique.fr
+* @Last modified by: Hélène
+* @Last modified time: 08-10-2025
+* @License: GPL
+*/
 #ifndef AES_H
 #define AES_H
-
-/*
- * Interface publique de la primitive AES-128 (FIPS-197).
- *
- * Implémentation pédagogique, non durcie : ne pas l'utiliser pour protéger de vraies données
- * (voir « Limites connues » dans le README).
- *
- * Utilisation :
- *
- *     uint8_t w[AES_EXPANDED_KEY_WORDS][AES_WORD_SIZE];
- *     KeyExpansion(key, w);              // une fois par clé
- *     Cipher(plaintext, ciphertext, w);  // un bloc de 16 octets
- *
- * Compilation d'un programme utilisateur :
- *
- *     cc -std=c23 -I<projet>/include mon_programme.c -L<projet>/build -laes
- *
- * Les fonctions gardent les noms de la FIPS-197. Les fonctions internes de la bibliothèque
- * (SubBytes, xtime, Rcon...) ne sont pas déclarées ici, mais leurs symboles sont présents
- * dans libaes.a : un programme utilisateur ne doit pas définir de fonctions de mêmes noms.
- */
-
+#define DATA_SIZE 16
+#define STATE_ROW_SIZE 4
+#define STATE_COL_SIZE 4
+#define ROUND_COUNT 10
 #include <stdint.h>
 
-#define AES_BLOCK_SIZE          16  /* octets par bloc */
-#define AES_KEY_SIZE            16  /* octets de clé (AES-128) */
-#define AES_WORD_SIZE           4   /* octets par mot */
-#define AES_EXPANDED_KEY_WORDS  44  /* mots de la clé étendue : 4 x (10 tours + 1) */
-
-/* KeyExpansion (FIPS-197 §5.2) : étend la clé en 44 mots w[0..43]. */
-void KeyExpansion(const uint8_t key[AES_KEY_SIZE],
-                  uint8_t w[AES_EXPANDED_KEY_WORDS][AES_WORD_SIZE]);
-
-/* Cipher (FIPS-197 §5.1) : chiffre un bloc de 16 octets avec la clé étendue w. */
-void Cipher(const uint8_t in[AES_BLOCK_SIZE],
-            uint8_t out[AES_BLOCK_SIZE],
-            const uint8_t w[AES_EXPANDED_KEY_WORDS][AES_WORD_SIZE]);
-
+// the round that will trigger
+extern uint8_t targeted_round;
+void AESEncrypt(uint8_t ciphertext[DATA_SIZE], uint8_t plaintext[DATA_SIZE] , uint8_t key[DATA_SIZE]);
+void AddRoundKey( uint8_t state [STATE_ROW_SIZE][STATE_COL_SIZE], uint8_t roundkey [STATE_ROW_SIZE][STATE_COL_SIZE]);
+void SubBytes(uint8_t state[STATE_ROW_SIZE][STATE_COL_SIZE]);
+void ShiftRows(uint8_t state[STATE_ROW_SIZE][STATE_COL_SIZE]);
+void MixColumns(uint8_t state [STATE_ROW_SIZE][STATE_COL_SIZE]);
+void KeyGen(uint8_t roundkeys [][STATE_ROW_SIZE][STATE_COL_SIZE], uint8_t master_key [STATE_ROW_SIZE][STATE_COL_SIZE]);
+//fill the first column of a given round key
+void ColumnFill(uint8_t roundkeys[][STATE_ROW_SIZE][STATE_COL_SIZE] , int round);
+//fill the other 3 columns of a given round key
+void OtherColumnsFill(uint8_t roundkeys [][STATE_ROW_SIZE][STATE_COL_SIZE], int round);
+void GetRoundKey(uint8_t roundkey [STATE_ROW_SIZE][STATE_COL_SIZE], uint8_t roundkeys [][STATE_ROW_SIZE][STATE_COL_SIZE], int round);
+void MessageToState(uint8_t state [STATE_ROW_SIZE][STATE_COL_SIZE], uint8_t message [DATA_SIZE]);
+void StateToMessage(uint8_t message [DATA_SIZE],uint8_t state [STATE_ROW_SIZE][STATE_COL_SIZE]);
+void MCMatrixColumnProduct(uint8_t colonne [STATE_COL_SIZE]);
+uint8_t gmul(uint8_t a, uint8_t b);
+extern const uint8_t rcon [10];
+extern const uint8_t sboxtab [256];
+extern const uint8_t invsbox [256];
 #endif

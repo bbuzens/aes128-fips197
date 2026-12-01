@@ -102,7 +102,7 @@ Pour la même raison, [config/aes_config.h](config/aes_config.h) inclut `<assert
 Le C23 reste la norme de référence du projet, mais le code compile aussi avec les normes précédentes :
 
 | Norme | Résultat |
-|---|---|
+| --- | --- |
 | C23 (`-std=c23`) | ✅ compile sans avertissement |
 | C17 / C11 (`-std=c17`, `-std=c11`) | ✅ compile et tous les tests passent ; avertissements avec `-Wpedantic` (22 emplacements, dans `cipher.c` et les tests) |
 | C99 et antérieures | ❌ `static_assert` n'existe pas |
@@ -149,7 +149,7 @@ Les noms de tests doivent rester uniques dans tout `tests/` : `tests/<dossier>/t
 ## Avancement
 
 | Étape | Opération | Vecteur de référence | État |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | `BytesToState` / `StateToBytes` | FIPS-197 §3.4, annexe B | ✅ |
 | 2 | `AddRoundKey` | FIPS-197 annexe B (début du tour 1) | ✅ |
 | 3 | `xtime` : multiplication par x dans GF(2⁸) | FIPS-197 §4.2.1 : `{57}·{02} = {ae}`… | ✅ |
@@ -175,7 +175,7 @@ Les noms de tests doivent rester uniques dans tout `tests/` : `tests/<dossier>/t
 Certaines fonctions prennent des branches qui dépendent des valeurs manipulées :
 
 | Fonction | Branche dépendante des données |
-|---|---|
+| --- | --- |
 | [`xtime`](src/math/xtime.c) | `if (overflows)` : la réduction par `0x1b` n'a lieu que si le bit x⁷ est à 1. |
 | [`gf_multiply`](src/math/gf_multiply.c) | `if (bit_is_set)` : l'ajout de `a · xⁱ` n'a lieu que si le bit `i` de `b` est à 1. |
 | [`gf_inverse`](src/math/gf_inverse.c), [`SBox`](src/operations/sbox.c), [`SubBytes`](src/operations/sub_bytes.c), [`MixColumns`](src/operations/mix_columns.c), [`SubWord`](src/key_schedule/sub_word.c), [`KeyExpansion`](src/key_schedule/key_expansion.c) | Aucune branche propre dépendant des données (le test `i % Nk == 0` de `KeyExpansion` ne dépend que de la position) (boucles de longueur fixe), mais héritent de celles de `gf_multiply` et `xtime`. |
@@ -247,7 +247,7 @@ Le déchiffrement (`InvCipher`, FIPS-197 §5.3) n'est pas implémenté.
 ## Vecteurs utilisés
 
 | | Clé | Clair | Chiffré attendu |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | FIPS-197 annexe B | `2b7e1516 28aed2a6 abf71588 09cf4f3c` | `3243f6a8 885a308d 313198a2 e0370734` | `3925841d 02dc09fb dc118597 196a0b32` |
 | FIPS-197 annexe C.1 | `00010203 04050607 08090a0b 0c0d0e0f` | `00112233 44556677 8899aabb ccddeeff` | `69c4e0d8 6a7b0430 d8cdb780 70b4c55a` |
 | Clé et clair nuls | `00000000 …` | `00000000 …` | `66e94bd4 ef8a2c3b 884cfa59 ca342b2e` |

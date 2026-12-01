@@ -8,12 +8,12 @@
  * Les états sont écrits sous forme de grille, comme dans les figures de la norme.
  */
 
-static const uint8_t FIPS_PLAINTEXT_BYTES[AES_BLOCK_SIZE] = {
+static const uint8_t FIPS_PLAINTEXT_BYTES[DATA_SIZE] = {
     0x32, 0x43, 0xf6, 0xa8, 0x88, 0x5a, 0x30, 0x8d,
     0x31, 0x31, 0x98, 0xa2, 0xe0, 0x37, 0x07, 0x34,
 };
 
-static const uint8_t FIPS_PLAINTEXT_STATE[AES_ROWS][AES_COLUMNS] = {
+static const uint8_t FIPS_PLAINTEXT_STATE[STATE_ROW_SIZE][STATE_COL_SIZE] = {
     { 0x32, 0x88, 0x31, 0xe0 },
     { 0x43, 0x5a, 0x31, 0x37 },
     { 0xf6, 0x30, 0x98, 0x07 },
@@ -21,7 +21,7 @@ static const uint8_t FIPS_PLAINTEXT_STATE[AES_ROWS][AES_COLUMNS] = {
 };
 
 /* Clé de chiffrement = clé du tour 0. */
-static const uint8_t FIPS_KEY_STATE[AES_ROWS][AES_COLUMNS] = {
+static const uint8_t FIPS_KEY_STATE[STATE_ROW_SIZE][STATE_COL_SIZE] = {
     { 0x2b, 0x28, 0xab, 0x09 },
     { 0x7e, 0xae, 0xf7, 0xcf },
     { 0x15, 0xd2, 0x15, 0x4f },
@@ -29,7 +29,7 @@ static const uint8_t FIPS_KEY_STATE[AES_ROWS][AES_COLUMNS] = {
 };
 
 /* État au début du tour 1 = clair XOR clé du tour 0. */
-static const uint8_t FIPS_ROUND1_START[AES_ROWS][AES_COLUMNS] = {
+static const uint8_t FIPS_ROUND1_START[STATE_ROW_SIZE][STATE_COL_SIZE] = {
     { 0x19, 0xa0, 0x9a, 0xe9 },
     { 0x3d, 0xf4, 0xc6, 0xf8 },
     { 0xe3, 0xe2, 0x8d, 0x48 },
@@ -37,7 +37,7 @@ static const uint8_t FIPS_ROUND1_START[AES_ROWS][AES_COLUMNS] = {
 };
 
 /* État du tour 1 après SubBytes. */
-static const uint8_t FIPS_ROUND1_AFTER_SUB_BYTES[AES_ROWS][AES_COLUMNS] = {
+static const uint8_t FIPS_ROUND1_AFTER_SUB_BYTES[STATE_ROW_SIZE][STATE_COL_SIZE] = {
     { 0xd4, 0xe0, 0xb8, 0x1e },
     { 0x27, 0xbf, 0xb4, 0x41 },
     { 0x11, 0x98, 0x5d, 0x52 },
@@ -45,7 +45,7 @@ static const uint8_t FIPS_ROUND1_AFTER_SUB_BYTES[AES_ROWS][AES_COLUMNS] = {
 };
 
 /* État du tour 1 après ShiftRows. */
-static const uint8_t FIPS_ROUND1_AFTER_SHIFT_ROWS[AES_ROWS][AES_COLUMNS] = {
+static const uint8_t FIPS_ROUND1_AFTER_SHIFT_ROWS[STATE_ROW_SIZE][STATE_COL_SIZE] = {
     { 0xd4, 0xe0, 0xb8, 0x1e },
     { 0xbf, 0xb4, 0x41, 0x27 },
     { 0x5d, 0x52, 0x11, 0x98 },
@@ -53,7 +53,7 @@ static const uint8_t FIPS_ROUND1_AFTER_SHIFT_ROWS[AES_ROWS][AES_COLUMNS] = {
 };
 
 /* État du tour 1 après MixColumns. */
-static const uint8_t FIPS_ROUND1_AFTER_MIX_COLUMNS[AES_ROWS][AES_COLUMNS] = {
+static const uint8_t FIPS_ROUND1_AFTER_MIX_COLUMNS[STATE_ROW_SIZE][STATE_COL_SIZE] = {
     { 0x04, 0xe0, 0x48, 0x28 },
     { 0x66, 0xcb, 0xf8, 0x06 },
     { 0x81, 0x19, 0xd3, 0x26 },
@@ -61,13 +61,13 @@ static const uint8_t FIPS_ROUND1_AFTER_MIX_COLUMNS[AES_ROWS][AES_COLUMNS] = {
 };
 
 /* Clé de chiffrement sous forme de bloc (FIPS-197 annexe A.1 et B). */
-static const uint8_t FIPS_KEY_BYTES[AES_KEY_SIZE] = {
+static const uint8_t FIPS_KEY_BYTES[DATA_SIZE] = {
     0x2b, 0x7e, 0x15, 0x16, 0x28, 0xae, 0xd2, 0xa6,
     0xab, 0xf7, 0x15, 0x88, 0x09, 0xcf, 0x4f, 0x3c,
 };
 
 /* Clé étendue complète : w[0] à w[43] (FIPS-197 annexe A.1). */
-static const uint8_t FIPS_EXPANDED_KEY[AES_EXPANDED_KEY_WORDS][AES_WORD_SIZE] = {
+static const uint8_t FIPS_EXPANDED_KEY[AES_NB * (ROUND_COUNT + 1)][AES_WORD_SIZE] = {
     /* w[ 0] */ { 0x2b, 0x7e, 0x15, 0x16 },
     /* w[ 1] */ { 0x28, 0xae, 0xd2, 0xa6 },
     /* w[ 2] */ { 0xab, 0xf7, 0x15, 0x88 },
@@ -114,8 +114,20 @@ static const uint8_t FIPS_EXPANDED_KEY[AES_EXPANDED_KEY_WORDS][AES_WORD_SIZE] = 
     /* w[43] */ { 0xb6, 0x63, 0x0c, 0xa6 },
 };
 
+/*
+ * Range les 44 mots de FIPS_EXPANDED_KEY en ROUND_COUNT + 1 clés de tour, comme KeyGen :
+ * le mot w[4r + c] devient la colonne c de roundkeys[r].
+ */
+static inline void fips_round_keys(uint8_t roundkeys[ROUND_COUNT + 1][STATE_ROW_SIZE][STATE_COL_SIZE])
+{
+    for (int round = 0; round <= ROUND_COUNT; round++)
+        for (int column = 0; column < STATE_COL_SIZE; column++)
+            for (int row = 0; row < STATE_ROW_SIZE; row++)
+                roundkeys[round][row][column] = FIPS_EXPANDED_KEY[AES_NB * round + column][row];
+}
+
 /* Clé du tour 1 = w[4..7], disposée comme l'état (le mot w[4+c] remplit la colonne c). */
-static const uint8_t FIPS_ROUND1_KEY_STATE[AES_ROWS][AES_COLUMNS] = {
+static const uint8_t FIPS_ROUND1_KEY_STATE[STATE_ROW_SIZE][STATE_COL_SIZE] = {
     { 0xa0, 0x88, 0x23, 0x2a },
     { 0xfa, 0x54, 0xa3, 0x6c },
     { 0xfe, 0x2c, 0x39, 0x76 },
@@ -123,7 +135,7 @@ static const uint8_t FIPS_ROUND1_KEY_STATE[AES_ROWS][AES_COLUMNS] = {
 };
 
 /* Clé du tour 10 (dernier tour) = w[40..43]. */
-static const uint8_t FIPS_ROUND10_KEY_STATE[AES_ROWS][AES_COLUMNS] = {
+static const uint8_t FIPS_ROUND10_KEY_STATE[STATE_ROW_SIZE][STATE_COL_SIZE] = {
     { 0xd0, 0xc9, 0xe1, 0xb6 },
     { 0x14, 0xee, 0x3f, 0x63 },
     { 0xf9, 0x25, 0x0c, 0x0c },
@@ -131,25 +143,25 @@ static const uint8_t FIPS_ROUND10_KEY_STATE[AES_ROWS][AES_COLUMNS] = {
 };
 
 /* Chiffré attendu (FIPS-197 annexe B). */
-static const uint8_t FIPS_CIPHERTEXT_BYTES[AES_BLOCK_SIZE] = {
+static const uint8_t FIPS_CIPHERTEXT_BYTES[DATA_SIZE] = {
     0x39, 0x25, 0x84, 0x1d, 0x02, 0xdc, 0x09, 0xfb,
     0xdc, 0x11, 0x85, 0x97, 0x19, 0x6a, 0x0b, 0x32,
 };
 
 /* FIPS-197 annexe C.1 (AES-128) : clé. */
-static const uint8_t FIPS_C1_KEY_BYTES[AES_BLOCK_SIZE] = {
+static const uint8_t FIPS_C1_KEY_BYTES[DATA_SIZE] = {
     0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,
     0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f,
 };
 
 /* FIPS-197 annexe C.1 : clair. */
-static const uint8_t FIPS_C1_PLAINTEXT_BYTES[AES_BLOCK_SIZE] = {
+static const uint8_t FIPS_C1_PLAINTEXT_BYTES[DATA_SIZE] = {
     0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77,
     0x88, 0x99, 0xaa, 0xbb, 0xcc, 0xdd, 0xee, 0xff,
 };
 
 /* FIPS-197 annexe C.1 : chiffré attendu. */
-static const uint8_t FIPS_C1_CIPHERTEXT_BYTES[AES_BLOCK_SIZE] = {
+static const uint8_t FIPS_C1_CIPHERTEXT_BYTES[DATA_SIZE] = {
     0x69, 0xc4, 0xe0, 0xd8, 0x6a, 0x7b, 0x04, 0x30,
     0xd8, 0xcd, 0xb7, 0x80, 0x70, 0xb4, 0xc5, 0x5a,
 };
