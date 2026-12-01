@@ -15,7 +15,7 @@ L'interface publique ([include/aes.h](include/aes.h)) est celle imposée pour le
 
 ## Organisation
 
-```
+```text
 include/
   aes.h                   # interface publique imposée par le TP, reprise à l'identique
 config/
@@ -96,7 +96,7 @@ Les en-têtes s'incluent par leur nom seul (`#include "state.h"`) : le Makefile 
 L'état AES est une matrice `uint8_t state[4][4]`, indexée `state[ligne][colonne]`, comme `s[r][c]` dans la FIPS-197 (§3.4).
 Un bloc de 16 octets remplit l'état **colonne par colonne** (`in[r + 4c] -> state[r][c]`) :
 
-```
+```text
 in[0]  in[4]  in[8]  in[12]
 in[1]  in[5]  in[9]  in[13]
 in[2]  in[6]  in[10] in[14]
@@ -145,7 +145,7 @@ make clean   # supprime le dossier build/
 
 En cas d'échec, `check_state` affiche les grilles attendue et obtenue côte à côte :
 
-```
+```text
 [FAIL] AddRoundKey : clair XOR clé (FIPS-197 B)
        attendu        obtenu
        19 a0 9a e9    32 88 31 e0
