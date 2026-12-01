@@ -6,7 +6,7 @@ BUILD   = build
 # Interface publique (aes.h) et configuration (constantes AES) séparées des sources.
 INCLUDE_DIR = include
 CONFIG_DIR  = config
-SRC_DIRS    = src/entities src/operations src/math src/key_schedule src/cipher
+SRC_DIRS    = src/entities src/tables src/operations src/math src/key_schedule src/cipher
 TEST_DIR    = tests
 TEST_DIRS   = $(patsubst src/%, $(TEST_DIR)/%, $(SRC_DIRS))
 
