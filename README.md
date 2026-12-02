@@ -1,5 +1,7 @@
 # primitve_aes
 
+[![Tests](https://github.com/bbuzens/primitve_aes/actions/workflows/tests.yml/badge.svg)](https://github.com/bbuzens/primitve_aes/actions/workflows/tests.yml)
+
 Implémentation pédagogique de la primitive AES-128 en C, **calculée à la main** à partir de la norme [FIPS-197](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197-upd1.pdf).
 
 ## Principes
@@ -91,6 +93,7 @@ Les vecteurs de test de [tests/fips197_vectors.h](tests/fips197_vectors.h) sont 
 ## Compiler et tester
 
 Prérequis : un compilateur C23 (GCC ≥ 14 ou Clang ≥ 18) et `make`.
+La CI lance `make test` avec GCC 14 et Clang 18 à chaque push.
 Le C23 permet de passer un tableau `uint8_t [4][4]` à un paramètre `const uint8_t [4][4]` sans avertissement.
 
 En C23, `bool`, `true` et `false` sont des mots-clés : `<stdbool.h>` n'est plus nécessaire.
