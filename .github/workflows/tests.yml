@@ -1,0 +1,19 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        cc: [gcc-14, clang-18]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compiler et lancer les tests (${{ matrix.cc }}, C23)
+        run: make test CC=${{ matrix.cc }}
