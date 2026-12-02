@@ -1,6 +1,6 @@
-# primitve_aes
+# aes128-fips197
 
-[![Tests](https://github.com/bbuzens/primitve_aes/actions/workflows/tests.yml/badge.svg)](https://github.com/bbuzens/primitve_aes/actions/workflows/tests.yml)
+[![Tests](https://github.com/bbuzens/aes128-fips197/actions/workflows/tests.yml/badge.svg)](https://github.com/bbuzens/aes128-fips197/actions/workflows/tests.yml)
 
 Implémentation pédagogique de la primitive AES-128 en C, **calculée à la main** à partir de la norme [FIPS-197](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197-upd1.pdf).
 
